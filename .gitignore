@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# The template ignores *.app (macOS bundles); this folder is our console project
+!src/GradeBook.App/
