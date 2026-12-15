@@ -5,8 +5,19 @@ on:
     branches: [main]
 
 jobs:
-  # Two independent jobs, one per configuration, run at the same time
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Build
+        run: dotnet build
+
+  # test and analyze start together after build
   test:
+    needs: build
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -16,7 +27,18 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
-      - name: Build
-        run: dotnet build --configuration ${{ matrix.configuration }}
       - name: Test
-        run: dotnet test --no-build --configuration ${{ matrix.configuration }}
+        run: dotnet test --configuration ${{ matrix.configuration }}
+
+  analyze:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Check formatting
+        run: dotnet format --verify-no-changes
+      - name: Treat warnings as errors
+        run: dotnet build -warnaserror
